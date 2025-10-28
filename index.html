@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickMock - Lightning-Fast Wireframing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #383838;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent: #007acc;
+            --accent-hover: #0098ff;
+            --border: #404040;
+            --grid: #2a2a2a;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            height: 50px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 50px);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            width: 60px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 0;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tool-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tool-btn .tooltip {
+            position: absolute;
+            left: 60px;
+            background: var(--bg-primary);
+            padding: 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+            font-size: 0.75rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            border: 1px solid var(--border);
+        }
+
+        .tool-btn:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* Component Library */
+        .component-panel {
+            width: 250px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .component-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .component-section h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .component-item {
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            cursor: grab;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .component-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .component-item:active {
+            cursor: grabbing;
+        }
+
+        /* Canvas */
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+            background: var(--bg-primary);
+        }
+
+        #canvas {
+            position: absolute;
+            cursor: crosshair;
+        }
+
+        .grid-bg {
+            background-image: 
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Properties Panel */
+        .properties-panel {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .properties-panel h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .property-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .property-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .property-input {
+            width: 100%;
+            padding: 0.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .property-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .color-preview {
+            width: 40px;
+            height: 32px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        input[type="color"] {
+            opacity: 0;
+            position: absolute;
+            pointer-events: none;
+        }
+
+        /* Selection Box */
+        .selection-box {
+            position: absolute;
+            border: 2px dashed var(--accent);
+            background: rgba(0, 122, 204, 0.1);
+            pointer-events: none;
+        }
+
+        /* Shape Handles */
+        .resize-handle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .handle-nw { top: -4px; left: -4px; cursor: nw-resize; }
+        .handle-ne { top: -4px; right: -4px; cursor: ne-resize; }
+        .handle-sw { bottom: -4px; left: -4px; cursor: sw-resize; }
+        .handle-se { bottom: -4px; right: -4px; cursor: se-resize; }
+        .handle-n { top: -4px; left: 50%; transform: translateX(-50%); cursor: n-resize; }
+        .handle-s { bottom: -4px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+        .handle-w { top: 50%; left: -4px; transform: translateY(-50%); cursor: w-resize; }
+        .handle-e { top: 50%; right: -4px; transform: translateY(-50%); cursor: e-resize; }
+
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            min-width: 180px;
+            display: none;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .context-menu-item kbd {
+            font-size: 0.7rem;
+            background: var(--bg-primary);
+            padding: 0.125rem 0.375rem;
+            border-radius: 2px;
+            color: var(--text-secondary);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.5rem 0;
+        }
+
+        /* Keyboard Shortcuts Panel */
+        .shortcuts-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shortcuts-modal.active {
+            display: flex;
+        }
+
+        .shortcuts-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        /* Bottom Status Bar */
+        .status-bar {
+            height: 30px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .zoom-btn {
+            padding: 0.25rem 0.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .zoom-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <span>⚡</span>
+            <span>QuickMock</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn" onclick="app.undo()">↶ Undo</button>
+            <button class="btn" onclick="app.redo()">↷ Redo</button>
+            <button class="btn" onclick="app.showShortcuts()">⌨️ Shortcuts</button>
+            <button class="btn" onclick="app.exportPNG()">📥 PNG</button>
+            <button class="btn" onclick="app.exportSVG()">📥 SVG</button>
+            <button class="btn btn-primary" onclick="app.clearCanvas()">🗑️ Clear</button>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <button class="tool-btn active" data-tool="select" onclick="app.selectTool('select')">
+                <span>↖️</span>
+                <span class="tooltip">Select (V)</span>
+            </button>
+            <button class="tool-btn" data-tool="box" onclick="app.selectTool('box')">
+                <span>⬜</span>
+                <span class="tooltip">Box (B)</span>
+            </button>
+            <button class="tool-btn" data-tool="text" onclick="app.selectTool('text')">
+                <span>T</span>
+                <span class="tooltip">Text (T)</span>
+            </button>
+            <button class="tool-btn" data-tool="image" onclick="app.selectTool('image')">
+                <span>🖼️</span>
+                <span class="tooltip">Image (I)</span>
+            </button>
+            <button class="tool-btn" data-tool="button" onclick="app.selectTool('button')">
+                <span>🔘</span>
+                <span class="tooltip">Button (U)</span>
+            </button>
+            <button class="tool-btn" data-tool="input" onclick="app.selectTool('input')">
+                <span>📝</span>
+                <span class="tooltip">Input (N)</span>
+            </button>
+            <button class="tool-btn" data-tool="circle" onclick="app.selectTool('circle')">
+                <span>⭕</span>
+                <span class="tooltip">Circle (C)</span>
+            </button>
+            <button class="tool-btn" data-tool="line" onclick="app.selectTool('line')">
+                <span>📏</span>
+                <span class="tooltip">Line (L)</span>
+            </button>
+        </div>
+
+        <!-- Component Library -->
+        <div class="component-panel">
+            <div class="component-section">
+                <h3>Components</h3>
+                <div class="component-item" draggable="true" data-component="navbar">
+                    <span>📱</span>
+                    <span>Navigation Bar</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="card">
+                    <span>🃏</span>
+                    <span>Card</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="form">
+                    <span>📋</span>
+                    <span>Form</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="table">
+                    <span>📊</span>
+                    <span>Table</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="modal">
+                    <span>🪟</span>
+                    <span>Modal</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="tabs">
+                    <span>📑</span>
+                    <span>Tabs</span>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3>UI Elements</h3>
+                <div class="component-item" draggable="true" data-component="checkbox">
+                    <span>☑️</span>
+                    <span>Checkbox</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="radio">
+                    <span>🔘</span>
+                    <span>Radio Button</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="dropdown">
+                    <span>▼</span>
+                    <span>Dropdown</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="slider">
+                    <span>🎚️</span>
+                    <span>Slider</span>
+                </div>
+                <div class="component-item" draggable="true" data-component="toggle">
+                    <span>🔀</span>
+                    <span>Toggle Switch</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="canvas-container grid-bg" id="canvasContainer">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <!-- Properties Panel -->
+        <div class="properties-panel">
+            <h3 id="propertiesTitle">Properties</h3>
+            <div id="propertiesContent">
+                <p style="color: var(--text-secondary); font-size: 0.875rem;">Select an element to edit properties</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div id="statusText">Ready</div>
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="app.zoomOut()">−</button>
+            <span id="zoomLevel">100%</span>
+            <button class="zoom-btn" onclick="app.zoomIn()">+</button>
+            <button class="zoom-btn" onclick="app.resetZoom()">⟲</button>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" onclick="app.copy()">
+            <span>Copy</span>
+            <kbd>Ctrl+C</kbd>
+        </div>
+        <div class="context-menu-item" onclick="app.paste()">
+            <span>Paste</span>
+            <kbd>Ctrl+V</kbd>
+        </div>
+        <div class="context-menu-item" onclick="app.duplicate()">
+            <span>Duplicate</span>
+            <kbd>Ctrl+D</kbd>
+        </div>
+        <div class="divider"></div>
+        <div class="context-menu-item" onclick="app.bringToFront()">
+            <span>Bring to Front</span>
+            <kbd>]</kbd>
+        </div>
+        <div class="context-menu-item" onclick="app.sendToBack()">
+            <span>Send to Back</span>
+            <kbd>[</kbd>
+        </div>
+        <div class="divider"></div>
+        <div class="context-menu-item" onclick="app.deleteSelected()">
+            <span>Delete</span>
+            <kbd>Del</kbd>
+        </div>
+    </div>
+
+    <!-- Shortcuts Modal -->
+    <div class="shortcuts-modal" id="shortcutsModal">
+        <div class="shortcuts-content">
+            <h2>Keyboard Shortcuts</h2>
+            <div class="shortcuts-grid">
+                <div class="shortcut-item">
+                    <span>Select Tool</span>
+                    <kbd>V</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Box</span>
+                    <kbd>B</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Text</span>
+                    <kbd>T</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Image</span>
+                    <kbd>I</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Button</span>
+                    <kbd>U</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Input</span>
+                    <kbd>N</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Circle</span>
+                    <kbd>C</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Line</span>
+                    <kbd>L</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Delete</span>
+                    <kbd>Del / Backspace</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Undo</span>
+                    <kbd>Ctrl+Z</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Redo</span>
+                    <kbd>Ctrl+Y</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Copy</span>
+                    <kbd>Ctrl+C</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Paste</span>
+                    <kbd>Ctrl+V</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Duplicate</span>
+                    <kbd>Ctrl+D</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Select All</span>
+                    <kbd>Ctrl+A</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Nudge (1px)</span>
+                    <kbd>Arrow Keys</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Nudge (10px)</span>
+                    <kbd>Shift+Arrow</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Bring Forward</span>
+                    <kbd>]</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Send Backward</span>
+                    <kbd>[</kbd>
+                </div>
+                <div class="shortcut-item">
+                    <span>Lock Aspect Ratio</span>
+                    <kbd>Hold Shift</kbd>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="app.hideShortcuts()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            canvas: null,
+            ctx: null,
+            elements: [],
+            selectedElements: [],
+            currentTool: 'select',
+            isDrawing: false,
+            startX: 0,
+            startY: 0,
+            gridSize: 20,
+            zoom: 1,
+            history: [],
+            historyIndex: -1,
+            clipboard: null,
+            isDragging: false,
+            isResizing: false,
+            resizeHandle: null,
+            dragOffsets: [],
+
+            init() {
+                this.canvas = document.getElementById('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resizeCanvas();
+                this.setupEventListeners();
+                this.render();
+            },
+
+            resizeCanvas() {
+                const container = document.getElementById('canvasContainer');
+                this.canvas.width = Math.max(container.clientWidth, 2000);
+                this.canvas.height = Math.max(container.clientHeight, 2000);
+                this.render();
+            },
+
+            setupEventListeners() {
+                // Canvas events
+                this.canvas.addEventListener('mousedown', (e) => this.handleMouseDown(e));
+                this.canvas.addEventListener('mousemove', (e) => this.handleMouseMove(e));
+                this.canvas.addEventListener('mouseup', (e) => this.handleMouseUp(e));
+                this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
+                this.canvas.addEventListener('dblclick', (e) => this.handleDoubleClick(e));
+
+                // Keyboard events
+                document.addEventListener('keydown', (e) => this.handleKeyDown(e));
+
+                // Window resize
+                window.addEventListener('resize', () => this.resizeCanvas());
+
+                // Component drag and drop
+                document.querySelectorAll('.component-item').forEach(item => {
+                    item.addEventListener('dragstart', (e) => this.handleComponentDragStart(e));
+                });
+
+                this.canvas.addEventListener('dragover', (e) => e.preventDefault());
+                this.canvas.addEventListener('drop', (e) => this.handleComponentDrop(e));
+
+                // Close context menu on click
+                document.addEventListener('click', () => {
+                    document.getElementById('contextMenu').classList.remove('active');
+                });
+            },
+
+            selectTool(tool) {
+                this.currentTool = tool;
+                document.querySelectorAll('.tool-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.tool === tool) {
+                        btn.classList.add('active');
+                    }
+                });
+                this.updateStatus(`${tool} tool selected`);
+            },
+
+            handleMouseDown(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / this.zoom;
+                const y = (e.clientY - rect.top) / this.zoom;
+
+                if (this.currentTool === 'select') {
+                    const clicked = this.getElementAtPoint(x, y);
+                    
+                    if (clicked) {
+                        if (!e.shiftKey) {
+                            this.selectedElements = [clicked];
+                        } else {
+                            const index = this.selectedElements.indexOf(clicked);
+                            if (index > -1) {
+                                this.selectedElements.splice(index, 1);
+                            } else {
+                                this.selectedElements.push(clicked);
+                            }
+                        }
+                        this.isDragging = true;
+                        this.dragOffsets = this.selectedElements.map(el => ({
+                            x: x - el.x,
+                            y: y - el.y
+                        }));
+                        this.updatePropertiesPanel();
+                    } else {
+                        this.selectedElements = [];
+                        this.isDrawing = true;
+                        this.startX = x;
+                        this.startY = y;
+                    }
+                } else {
+                    this.isDrawing = true;
+                    this.startX = this.snapToGrid(x);
+                    this.startY = this.snapToGrid(y);
+                }
+
+                this.render();
+            },
+
+            handleMouseMove(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / this.zoom;
+                const y = (e.clientY - rect.top) / this.zoom;
+
+                if (this.isDragging && this.selectedElements.length > 0) {
+                    this.selectedElements.forEach((el, i) => {
+                        el.x = this.snapToGrid(x - this.dragOffsets[i].x);
+                        el.y = this.snapToGrid(y - this.dragOffsets[i].y);
+                    });
+                    this.render();
+                    this.updatePropertiesPanel();
+                } else if (this.isDrawing && this.currentTool !== 'select') {
+                    this.render();
+                    this.drawPreview(x, y);
+                } else if (this.isDrawing && this.currentTool === 'select') {
+                    this.render();
+                    this.drawSelectionBox(x, y);
+                }
+            },
+
+            handleMouseUp(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / this.zoom;
+                const y = (e.clientY - rect.top) / this.zoom;
+
+                if (this.isDrawing && this.currentTool !== 'select') {
+                    const element = this.createElement(
+                        this.snapToGrid(this.startX),
+                        this.snapToGrid(this.startY),
+                        this.snapToGrid(Math.abs(x - this.startX)),
+                        this.snapToGrid(Math.abs(y - this.startY))
+                    );
+                    if (element) {
+                        this.elements.push(element);
+                        this.saveHistory();
+                    }
+                } else if (this.isDrawing && this.currentTool === 'select') {
+                    // Multi-select with box
+                    const minX = Math.min(this.startX, x);
+                    const minY = Math.min(this.startY, y);
+                    const maxX = Math.max(this.startX, x);
+                    const maxY = Math.max(this.startY, y);
+                    
+                    this.selectedElements = this.elements.filter(el => 
+                        el.x >= minX && el.y >= minY &&
+                        el.x + el.width <= maxX && el.y + el.height <= maxY
+                    );
+                }
+
+                this.isDrawing = false;
+                this.isDragging = false;
+                this.render();
+            },
+
+            handleContextMenu(e) {
+                e.preventDefault();
+                const menu = document.getElementById('contextMenu');
+                menu.style.left = e.clientX + 'px';
+                menu.style.top = e.clientY + 'px';
+                menu.classList.add('active');
+            },
+
+            handleDoubleClick(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / this.zoom;
+                const y = (e.clientY - rect.top) / this.zoom;
+                
+                const element = this.getElementAtPoint(x, y);
+                if (element && element.type === 'text') {
+                    const newText = prompt('Enter text:', element.text);
+                    if (newText !== null) {
+                        element.text = newText;
+                        this.saveHistory();
+                        this.render();
+                    }
+                }
+            },
+
+            handleKeyDown(e) {
+                // Tool shortcuts
+                const toolMap = {
+                    'v': 'select', 'b': 'box', 't': 'text', 'i': 'image',
+                    'u': 'button', 'n': 'input', 'c': 'circle', 'l': 'line'
+                };
+                
+                if (toolMap[e.key.toLowerCase()] && !e.ctrlKey && !e.metaKey) {
+                    this.selectTool(toolMap[e.key.toLowerCase()]);
+                    return;
+                }
+
+                // Delete
+                if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedElements.length > 0) {
+                    this.deleteSelected();
+                    e.preventDefault();
+                }
+
+                // Undo/Redo
+                if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                    this.undo();
+                    e.preventDefault();
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+                    this.redo();
+                    e.preventDefault();
+                }
+
+                // Copy/Paste
+                if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+                    this.copy();
+                    e.preventDefault();
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                    this.paste();
+                    e.preventDefault();
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
+                    this.duplicate();
+                    e.preventDefault();
+                }
+
+                // Select All
+                if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+                    this.selectedElements = [...this.elements];
+                    this.render();
+                    e.preventDefault();
+                }
+
+                // Arrow key nudging
+                if (this.selectedElements.length > 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    const nudge = e.shiftKey ? 10 : 1;
+                    this.selectedElements.forEach(el => {
+                        if (e.key === 'ArrowUp') el.y -= nudge;
+                        if (e.key === 'ArrowDown') el.y += nudge;
+                        if (e.key === 'ArrowLeft') el.x -= nudge;
+                        if (e.key === 'ArrowRight') el.x += nudge;
+                    });
+                    this.saveHistory();
+                    this.render();
+                    this.updatePropertiesPanel();
+                    e.preventDefault();
+                }
+
+                // Layer ordering
+                if (e.key === ']' && this.selectedElements.length > 0) {
+                    this.bringToFront();
+                }
+                if (e.key === '[' && this.selectedElements.length > 0) {
+                    this.sendToBack();
+                }
+
+                // ESC to deselect
+                if (e.key === 'Escape') {
+                    this.selectedElements = [];
+                    this.render();
+                }
+            },
+
+            handleComponentDragStart(e) {
+                e.dataTransfer.setData('component', e.target.dataset.component);
+            },
+
+            handleComponentDrop(e) {
+                e.preventDefault();
+                const componentType = e.dataTransfer.getData('component');
+                const rect = this.canvas.getBoundingClientRect();
+                const x = this.snapToGrid((e.clientX - rect.left) / this.zoom);
+                const y = this.snapToGrid((e.clientY - rect.top) / this.zoom);
+                
+                const component = this.createComponent(componentType, x, y);
+                if (component) {
+                    if (Array.isArray(component)) {
+                        this.elements.push(...component);
+                    } else {
+                        this.elements.push(component);
+                    }
+                    this.saveHistory();
+                    this.render();
+                }
+            },
+
+            createElement(x, y, width, height) {
+                width = Math.max(width, 20);
+                height = Math.max(height, 20);
+
+                const baseElement = {
+                    x, y, width, height,
+                    fill: '#ffffff',
+                    stroke: '#000000',
+                    strokeWidth: 2,
+                    opacity: 1
+                };
+
+                switch (this.currentTool) {
+                    case 'box':
+                        return { ...baseElement, type: 'box' };
+                    case 'text':
+                        return { 
+                            ...baseElement, 
+                            type: 'text', 
+                            text: 'Double-click to edit',
+                            fontSize: 16,
+                            fontFamily: 'Arial',
+                            textAlign: 'left'
+                        };
+                    case 'image':
+                        return { 
+                            ...baseElement, 
+                            type: 'image',
+                            fill: '#e0e0e0'
+                        };
+                    case 'button':
+                        return {
+                            ...baseElement,
+                            type: 'button',
+                            text: 'Button',
+                            fill: '#007acc',
+                            width: Math.max(width, 100),
+                            height: Math.max(height, 40)
+                        };
+                    case 'input':
+                        return {
+                            ...baseElement,
+                            type: 'input',
+                            placeholder: 'Input field',
+                            height: 40
+                        };
+                    case 'circle':
+                        const radius = Math.min(width, height) / 2;
+                        return {
+                            ...baseElement,
+                            type: 'circle',
+                            radius,
+                            x: x + radius,
+                            y: y + radius
+                        };
+                    case 'line':
+                        return {
+                            type: 'line',
+                            x1: x,
+                            y1: y,
+                            x2: x + width,
+                            y2: y + height,
+                            stroke: '#000000',
+                            strokeWidth: 2
+                        };
+                }
+                return null;
+            },
+
+            createComponent(type, x, y) {
+                const components = {
+                    navbar: [
+                        { type: 'box', x, y, width: 800, height: 60, fill: '#2d2d2d', stroke: '#000' },
+                        { type: 'text', x: x + 20, y: y + 20, width: 100, height: 20, text: 'Logo', fill: '#fff' },
+                        { type: 'button', x: x + 650, y: y + 10, width: 70, height: 40, text: 'Login', fill: '#007acc' }
+                    ],
+                    card: [
+                        { type: 'box', x, y, width: 300, height: 400, fill: '#ffffff', stroke: '#ccc' },
+                        { type: 'image', x: x + 10, y: y + 10, width: 280, height: 180, fill: '#e0e0e0' },
+                        { type: 'text', x: x + 10, y: y + 200, width: 280, height: 30, text: 'Card Title', fontSize: 20 },
+                        { type: 'text', x: x + 10, y: y + 240, width: 280, height: 100, text: 'Card description text goes here', fontSize: 14 }
+                    ],
+                    form: [
+                        { type: 'box', x, y, width: 400, height: 350, fill: '#ffffff', stroke: '#ccc' },
+                        { type: 'text', x: x + 20, y: y + 20, width: 100, height: 20, text: 'Form Title', fontSize: 18 },
+                        { type: 'input', x: x + 20, y: y + 60, width: 360, height: 40, placeholder: 'Name' },
+                        { type: 'input', x: x + 20, y: y + 120, width: 360, height: 40, placeholder: 'Email' },
+                        { type: 'input', x: x + 20, y: y + 180, width: 360, height: 40, placeholder: 'Message' },
+                        { type: 'button', x: x + 20, y: y + 280, width: 120, height: 40, text: 'Submit', fill: '#4caf50' }
+                    ],
+                    table: [
+                        { type: 'box', x, y, width: 600, height: 300, fill: '#ffffff', stroke: '#ccc' },
+                        { type: 'box', x, y, width: 600, height: 40, fill: '#2d2d2d', stroke: '#000' },
+                        { type: 'text', x: x + 10, y: y + 12, width: 180, height: 20, text: 'Column 1', fill: '#fff' },
+                        { type: 'text', x: x + 210, y: y + 12, width: 180, height: 20, text: 'Column 2', fill: '#fff' },
+                        { type: 'text', x: x + 410, y: y + 12, width: 180, height: 20, text: 'Column 3', fill: '#fff' }
+                    ],
+                    modal: [
+                        { type: 'box', x, y, width: 500, height: 300, fill: '#ffffff', stroke: '#000', strokeWidth: 3 },
+                        { type: 'box', x, y, width: 500, height: 50, fill: '#2d2d2d', stroke: '#000' },
+                        { type: 'text', x: x + 20, y: y + 15, width: 200, height: 20, text: 'Modal Title', fill: '#fff', fontSize: 18 },
+                        { type: 'text', x: x + 20, y: y + 80, width: 460, height: 100, text: 'Modal content goes here', fontSize: 14 }
+                    ],
+                    tabs: [
+                        { type: 'box', x, y, width: 100, height: 40, fill: '#007acc', stroke: '#000' },
+                        { type: 'box', x: x + 100, y, width: 100, height: 40, fill: '#e0e0e0', stroke: '#000' },
+                        { type: 'box', x: x + 200, y, width: 100, height: 40, fill: '#e0e0e0', stroke: '#000' },
+                        { type: 'text', x: x + 25, y: y + 12, width: 50, height: 20, text: 'Tab 1', fill: '#fff' },
+                        { type: 'text', x: x + 125, y: y + 12, width: 50, height: 20, text: 'Tab 2' },
+                        { type: 'text', x: x + 225, y: y + 12, width: 50, height: 20, text: 'Tab 3' },
+                        { type: 'box', x, y: y + 40, width: 300, height: 200, fill: '#ffffff', stroke: '#ccc' }
+                    ],
+                    checkbox: { type: 'box', x, y, width: 20, height: 20, fill: '#ffffff', stroke: '#000' },
+                    radio: { type: 'circle', x: x + 10, y: y + 10, radius: 10, fill: '#ffffff', stroke: '#000' },
+                    dropdown: [
+                        { type: 'box', x, y, width: 200, height: 40, fill: '#ffffff', stroke: '#000' },
+                        { type: 'text', x: x + 10, y: y + 12, width: 150, height: 20, text: 'Select option...' }
+                    ],
+                    slider: [
+                        { type: 'line', x1: x, y1: y + 10, x2: x + 200, y2: y + 10, stroke: '#000', strokeWidth: 2 },
+                        { type: 'circle', x: x + 100, y: y + 10, radius: 8, fill: '#007acc', stroke: '#000' }
+                    ],
+                    toggle: [
+                        { type: 'box', x, y, width: 50, height: 25, fill: '#ccc', stroke: '#000' },
+                        { type: 'circle', x: x + 12, y: y + 12, radius: 10, fill: '#ffffff', stroke: '#000' }
+                    ]
+                };
+
+                return components[type] || null;
+            },
+
+            getElementAtPoint(x, y) {
+                for (let i = this.elements.length - 1; i >= 0; i--) {
+                    const el = this.elements[i];
+                    if (el.type === 'circle') {
+                        const dist = Math.sqrt((x - el.x) ** 2 + (y - el.y) ** 2);
+                        if (dist <= el.radius) return el;
+                    } else if (el.type === 'line') {
+                        // Simple line hit detection
+                        const buffer = 5;
+                        const minX = Math.min(el.x1, el.x2) - buffer;
+                        const maxX = Math.max(el.x1, el.x2) + buffer;
+                        const minY = Math.min(el.y1, el.y2) - buffer;
+                        const maxY = Math.max(el.y1, el.y2) + buffer;
+                        if (x >= minX && x <= maxX && y >= minY && y <= maxY) return el;
+                    } else {
+                        if (x >= el.x && x <= el.x + el.width && y >= el.y && y <= el.y + el.height) {
+                            return el;
+                        }
+                    }
+                }
+                return null;
+            },
+
+            snapToGrid(value) {
+                return Math.round(value / this.gridSize) * this.gridSize;
+            },
+
+            render() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw elements
+                this.elements.forEach(el => this.drawElement(el));
+                
+                // Draw selection
+                this.selectedElements.forEach(el => this.drawSelection(el));
+            },
+
+            drawElement(el) {
+                this.ctx.save();
+                this.ctx.globalAlpha = el.opacity || 1;
+
+                switch (el.type) {
+                    case 'box':
+                    case 'button':
+                    case 'input':
+                    case 'image':
+                        this.ctx.fillStyle = el.fill;
+                        this.ctx.strokeStyle = el.stroke;
+                        this.ctx.lineWidth = el.strokeWidth || 2;
+                        this.ctx.fillRect(el.x, el.y, el.width, el.height);
+                        this.ctx.strokeRect(el.x, el.y, el.width, el.height);
+                        
+                        if (el.type === 'button' && el.text) {
+                            this.ctx.fillStyle = '#ffffff';
+                            this.ctx.font = '14px Arial';
+                            this.ctx.textAlign = 'center';
+                            this.ctx.textBaseline = 'middle';
+                            this.ctx.fillText(el.text, el.x + el.width / 2, el.y + el.height / 2);
+                        }
+                        
+                        if (el.type === 'input' && el.placeholder) {
+                            this.ctx.fillStyle = '#999999';
+                            this.ctx.font = '14px Arial';
+                            this.ctx.textAlign = 'left';
+                            this.ctx.textBaseline = 'middle';
+                            this.ctx.fillText(el.placeholder, el.x + 10, el.y + el.height / 2);
+                        }
+                        
+                        if (el.type === 'image') {
+                            this.ctx.strokeStyle = '#999';
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(el.x, el.y);
+                            this.ctx.lineTo(el.x + el.width, el.y + el.height);
+                            this.ctx.moveTo(el.x + el.width, el.y);
+                            this.ctx.lineTo(el.x, el.y + el.height);
+                            this.ctx.stroke();
+                        }
+                        break;
+
+                    case 'text':
+                        this.ctx.fillStyle = el.fill || '#000000';
+                        this.ctx.font = `${el.fontSize || 16}px ${el.fontFamily || 'Arial'}`;
+                        this.ctx.textAlign = el.textAlign || 'left';
+                        this.ctx.textBaseline = 'top';
+                        this.ctx.fillText(el.text || '', el.x, el.y);
+                        break;
+
+                    case 'circle':
+                        this.ctx.fillStyle = el.fill;
+                        this.ctx.strokeStyle = el.stroke;
+                        this.ctx.lineWidth = el.strokeWidth || 2;
+                        this.ctx.beginPath();
+                        this.ctx.arc(el.x, el.y, el.radius, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        this.ctx.stroke();
+                        break;
+
+                    case 'line':
+                        this.ctx.strokeStyle = el.stroke;
+                        this.ctx.lineWidth = el.strokeWidth || 2;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(el.x1, el.y1);
+                        this.ctx.lineTo(el.x2, el.y2);
+                        this.ctx.stroke();
+                        break;
+                }
+
+                this.ctx.restore();
+            },
+
+            drawSelection(el) {
+                this.ctx.strokeStyle = '#007acc';
+                this.ctx.lineWidth = 2;
+                this.ctx.setLineDash([5, 5]);
+                
+                if (el.type === 'circle') {
+                    this.ctx.beginPath();
+                    this.ctx.arc(el.x, el.y, el.radius + 2, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                } else if (el.type === 'line') {
+                    const minX = Math.min(el.x1, el.x2);
+                    const minY = Math.min(el.y1, el.y2);
+                    const width = Math.abs(el.x2 - el.x1);
+                    const height = Math.abs(el.y2 - el.y1);
+                    this.ctx.strokeRect(minX - 5, minY - 5, width + 10, height + 10);
+                } else {
+                    this.ctx.strokeRect(el.x - 2, el.y - 2, el.width + 4, el.height + 4);
+                }
+                
+                this.ctx.setLineDash([]);
+            },
+
+            drawPreview(x, y) {
+                const width = Math.abs(x - this.startX);
+                const height = Math.abs(y - this.startY);
+                const drawX = Math.min(this.startX, x);
+                const drawY = Math.min(this.startY, y);
+
+                this.ctx.strokeStyle = '#007acc';
+                this.ctx.lineWidth = 2;
+                this.ctx.setLineDash([5, 5]);
+
+                if (this.currentTool === 'circle') {
+                    const radius = Math.min(width, height) / 2;
+                    this.ctx.beginPath();
+                    this.ctx.arc(drawX + radius, drawY + radius, radius, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                } else if (this.currentTool === 'line') {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.startX, this.startY);
+                    this.ctx.lineTo(x, y);
+                    this.ctx.stroke();
+                } else {
+                    this.ctx.strokeRect(drawX, drawY, width, height);
+                }
+
+                this.ctx.setLineDash([]);
+            },
+
+            drawSelectionBox(x, y) {
+                this.ctx.strokeStyle = '#007acc';
+                this.ctx.fillStyle = 'rgba(0, 122, 204, 0.1)';
+                this.ctx.lineWidth = 1;
+                this.ctx.setLineDash([5, 5]);
+                
+                const width = x - this.startX;
+                const height = y - this.startY;
+                
+                this.ctx.fillRect(this.startX, this.startY, width, height);
+                this.ctx.strokeRect(this.startX, this.startY, width, height);
+                this.ctx.setLineDash([]);
+            },
+
+            updatePropertiesPanel() {
+                const panel = document.getElementById('propertiesContent');
+                const title = document.getElementById('propertiesTitle');
+
+                if (this.selectedElements.length === 0) {
+                    title.textContent = 'Properties';
+                    panel.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.875rem;">Select an element to edit properties</p>';
+                    return;
+                }
+
+                const el = this.selectedElements[0];
+                title.textContent = `${el.type.charAt(0).toUpperCase() + el.type.slice(1)} Properties`;
+
+                let html = '<div class="property-group">';
+                
+                // Position and size
+                html += '<label>Position & Size</label>';
+                html += '<div class="property-row">';
+                html += `<input type="number" class="property-input" value="${Math.round(el.x)}" onchange="app.updateProperty('x', this.value)" placeholder="X">`;
+                html += `<input type="number" class="property-input" value="${Math.round(el.y)}" onchange="app.updateProperty('y', this.value)" placeholder="Y">`;
+                html += '</div>';
+                
+                if (el.width !== undefined) {
+                    html += '<div class="property-row" style="margin-top: 0.5rem;">';
+                    html += `<input type="number" class="property-input" value="${Math.round(el.width)}" onchange="app.updateProperty('width', this.value)" placeholder="Width">`;
+                    html += `<input type="number" class="property-input" value="${Math.round(el.height)}" onchange="app.updateProperty('height', this.value)" placeholder="Height">`;
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+
+                // Colors
+                if (el.fill !== undefined) {
+                    html += '<div class="property-group">';
+                    html += '<label>Fill Color</label>';
+                    html += '<div class="color-picker-wrapper">';
+                    html += `<div class="color-preview" style="background: ${el.fill}" onclick="document.getElementById('fillPicker').click()"></div>`;
+                    html += `<input type="color" id="fillPicker" value="${el.fill}" onchange="app.updateProperty('fill', this.value)">`;
+                    html += `<input type="text" class="property-input" value="${el.fill}" onchange="app.updateProperty('fill', this.value)">`;
+                    html += '</div>';
+                    html += '</div>';
+                }
+
+                if (el.stroke !== undefined) {
+                    html += '<div class="property-group">';
+                    html += '<label>Stroke Color</label>';
+                    html += '<div class="color-picker-wrapper">';
+                    html += `<div class="color-preview" style="background: ${el.stroke}" onclick="document.getElementById('strokePicker').click()"></div>`;
+                    html += `<input type="color" id="strokePicker" value="${el.stroke}" onchange="app.updateProperty('stroke', this.value)">`;
+                    html += `<input type="text" class="property-input" value="${el.stroke}" onchange="app.updateProperty('stroke', this.value)">`;
+                    html += '</div>';
+                    html += '</div>';
+                }
+
+                // Text properties
+                if (el.text !== undefined) {
+                    html += '<div class="property-group">';
+                    html += '<label>Text</label>';
+                    html += `<input type="text" class="property-input" value="${el.text}" onchange="app.updateProperty('text', this.value)">`;
+                    html += '</div>';
+
+                    if (el.fontSize !== undefined) {
+                        html += '<div class="property-group">';
+                        html += '<label>Font Size</label>';
+                        html += `<input type="number" class="property-input" value="${el.fontSize}" onchange="app.updateProperty('fontSize', this.value)">`;
+                        html += '</div>';
+                    }
+                }
+
+                // Opacity
+                html += '<div class="property-group">';
+                html += '<label>Opacity</label>';
+                html += `<input type="range" class="property-input" min="0" max="1" step="0.1" value="${el.opacity || 1}" onchange="app.updateProperty('opacity', this.value)">`;
+                html += '</div>';
+
+                panel.innerHTML = html;
+            },
+
+            updateProperty(prop, value) {
+                this.selectedElements.forEach(el => {
+                    if (prop === 'x' || prop === 'y' || prop === 'width' || prop === 'height' || prop === 'fontSize') {
+                        el[prop] = parseFloat(value);
+                    } else if (prop === 'opacity') {
+                        el[prop] = parseFloat(value);
+                    } else {
+                        el[prop] = value;
+                    }
+                });
+                this.saveHistory();
+                this.render();
+                this.updatePropertiesPanel();
+            },
+
+            copy() {
+                if (this.selectedElements.length > 0) {
+                    this.clipboard = JSON.parse(JSON.stringify(this.selectedElements));
+                    this.updateStatus('Copied to clipboard');
+                }
+            },
+
+            paste() {
+                if (this.clipboard) {
+                    const pasted = JSON.parse(JSON.stringify(this.clipboard));
+                    pasted.forEach(el => {
+                        el.x += 20;
+                        el.y += 20;
+                        this.elements.push(el);
+                    });
+                    this.selectedElements = pasted;
+                    this.saveHistory();
+                    this.render();
+                    this.updateStatus('Pasted from clipboard');
+                }
+            },
+
+            duplicate() {
+                if (this.selectedElements.length > 0) {
+                    this.copy();
+                    this.paste();
+                }
+            },
+
+            deleteSelected() {
+                this.selectedElements.forEach(el => {
+                    const index = this.elements.indexOf(el);
+                    if (index > -1) {
+                        this.elements.splice(index, 1);
+                    }
+                });
+                this.selectedElements = [];
+                this.saveHistory();
+                this.render();
+                this.updatePropertiesPanel();
+                this.updateStatus('Deleted selected elements');
+            },
+
+            bringToFront() {
+                this.selectedElements.forEach(el => {
+                    const index = this.elements.indexOf(el);
+                    if (index > -1) {
+                        this.elements.splice(index, 1);
+                        this.elements.push(el);
+                    }
+                });
+                this.saveHistory();
+                this.render();
+                this.updateStatus('Brought to front');
+            },
+
+            sendToBack() {
+                this.selectedElements.forEach(el => {
+                    const index = this.elements.indexOf(el);
+                    if (index > -1) {
+                        this.elements.splice(index, 1);
+                        this.elements.unshift(el);
+                    }
+                });
+                this.saveHistory();
+                this.render();
+                this.updateStatus('Sent to back');
+            },
+
+            saveHistory() {
+                this.history = this.history.slice(0, this.historyIndex + 1);
+                this.history.push(JSON.stringify(this.elements));
+                this.historyIndex++;
+                if (this.history.length > 50) {
+                    this.history.shift();
+                    this.historyIndex--;
+                }
+            },
+
+            undo() {
+                if (this.historyIndex > 0) {
+                    this.historyIndex--;
+                    this.elements = JSON.parse(this.history[this.historyIndex]);
+                    this.selectedElements = [];
+                    this.render();
+                    this.updateStatus('Undo');
+                }
+            },
+
+            redo() {
+                if (this.historyIndex < this.history.length - 1) {
+                    this.historyIndex++;
+                    this.elements = JSON.parse(this.history[this.historyIndex]);
+                    this.selectedElements = [];
+                    this.render();
+                    this.updateStatus('Redo');
+                }
+            },
+
+            zoomIn() {
+                this.zoom = Math.min(this.zoom + 0.1, 3);
+                this.updateZoomDisplay();
+                this.render();
+            },
+
+            zoomOut() {
+                this.zoom = Math.max(this.zoom - 0.1, 0.25);
+                this.updateZoomDisplay();
+                this.render();
+            },
+
+            resetZoom() {
+                this.zoom = 1;
+                this.updateZoomDisplay();
+                this.render();
+            },
+
+            updateZoomDisplay() {
+                document.getElementById('zoomLevel').textContent = Math.round(this.zoom * 100) + '%';
+            },
+
+            exportPNG() {
+                const link = document.createElement('a');
+                link.download = 'wireframe.png';
+                link.href = this.canvas.toDataURL();
+                link.click();
+                this.updateStatus('Exported as PNG');
+            },
+
+            exportSVG() {
+                let svg = `<svg width="${this.canvas.width}" height="${this.canvas.height}" xmlns="http://www.w3.org/2000/svg">`;
+                
+                this.elements.forEach(el => {
+                    if (el.type === 'box' || el.type === 'button' || el.type === 'input' || el.type === 'image') {
+                        svg += `<rect x="${el.x}" y="${el.y}" width="${el.width}" height="${el.height}" fill="${el.fill}" stroke="${el.stroke}" stroke-width="${el.strokeWidth || 2}"/>`;
+                        if (el.text) {
+                            svg += `<text x="${el.x + el.width/2}" y="${el.y + el.height/2}" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${el.text}</text>`;
+                        }
+                    } else if (el.type === 'text') {
+                        svg += `<text x="${el.x}" y="${el.y}" fill="${el.fill}" font-size="${el.fontSize}">${el.text}</text>`;
+                    } else if (el.type === 'circle') {
+                        svg += `<circle cx="${el.x}" cy="${el.y}" r="${el.radius}" fill="${el.fill}" stroke="${el.stroke}" stroke-width="${el.strokeWidth || 2}"/>`;
+                    } else if (el.type === 'line') {
+                        svg += `<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="${el.stroke}" stroke-width="${el.strokeWidth || 2}"/>`;
+                    }
+                });
+                
+                svg += '</svg>';
+                
+                const blob = new Blob([svg], { type: 'image/svg+xml' });
+                const link = document.createElement('a');
+                link.download = 'wireframe.svg';
+                link.href = URL.createObjectURL(blob);
+                link.click();
+                this.updateStatus('Exported as SVG');
+            },
+
+            clearCanvas() {
+                if (confirm('Are you sure you want to clear the canvas?')) {
+                    this.elements = [];
+                    this.selectedElements = [];
+                    this.history = [];
+                    this.historyIndex = -1;
+                    this.render();
+                    this.updatePropertiesPanel();
+                    this.updateStatus('Canvas cleared');
+                }
+            },
+
+            showShortcuts() {
+                document.getElementById('shortcutsModal').classList.add('active');
+            },
+
+            hideShortcuts() {
+                document.getElementById('shortcutsModal').classList.remove('active');
+            },
+
+            updateStatus(message) {
+                document.getElementById('statusText').textContent = message;
+                setTimeout(() => {
+                    document.getElementById('statusText').textContent = 'Ready';
+                }, 3000);
+            }
+        };
+
+        // Initialize app
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
